@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TooManyCooks Plugin — Planning Report</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #17213a;
+      --text: #edf2ff;
+      --muted: #aab7d4;
+      --accent: #7dd3fc;
+      --accent-2: #a78bfa;
+      --good: #86efac;
+      --warn: #fde68a;
+      --bad: #fca5a5;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(125, 211, 252, .18), transparent 30%),
+        radial-gradient(circle at 80% 10%, rgba(167, 139, 250, .18), transparent 30%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 22px 64px; }
+    .hero {
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(18,26,46,.95), rgba(23,33,58,.88));
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero:after {
+      content: "";
+      position: absolute;
+      width: 360px; height: 360px;
+      right: -120px; top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125,211,252,.24), transparent 65%);
+      pointer-events: none;
+    }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+    h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.02; margin: 12px 0 14px; }
+    h2 { font-size: 28px; margin: 0 0 16px; }
+    h3 { margin: 20px 0 8px; }
+    p { color: var(--muted); }
+    .hero p { max-width: 820px; font-size: 18px; }
+    .grid { display: grid; gap: 18px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      border: 1px solid var(--border);
+      background: rgba(18, 26, 46, .82);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.18);
+    }
+    .section { margin-top: 22px; }
+    .metric { font-size: 34px; color: var(--text); font-weight: 800; }
+    .metric-label { color: var(--muted); font-size: 14px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .flow { counter-reset: step; display: grid; gap: 12px; }
+    .step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.045);
+      border-radius: 18px;
+    }
+    .step:before {
+      counter-increment: step;
+      content: counter(step);
+      width: 36px; height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08111f;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+    .step strong { color: var(--text); display: block; }
+    .step span { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--text); background: rgba(255,255,255,.08); }
+    td { color: var(--muted); }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    code { color: var(--accent); }
+    pre {
+      overflow: auto;
+      background: #070b16;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 16px;
+      color: #d9e7ff;
+    }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    .good { color: var(--good); } .good .dot { background: var(--good); }
+    .warn { color: var(--warn); } .warn .dot { background: var(--warn); }
+    .bad { color: var(--bad); } .bad .dot { background: var(--bad); }
+    .footer { margin-top: 28px; color: var(--muted); font-size: 14px; text-align: center; }
+    @media (max-width: 850px) { .grid.cols-3, .grid.cols-2 { grid-template-columns: 1fr; } .hero { padding: 24px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Planning report</div>
+      <h1>TooManyCooks Plugin</h1>
+      <p>
+        A simple Pi extension concept that turns Beads issue coordination into an integrated TooManyCooks workflow:
+        ready work discovery, role claiming, automatic worktree creation, task execution, test-based validation,
+        HTML review reports with screenshots/videos, local merge-slot serialization, conflict resolution, and final issue closure.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Pi TypeScript extension</span>
+        <span class="pill">Simplicity first</span>
+        <span class="pill">Beads CLI wrapper</span>
+        <span class="pill">Automatic worktrees</span>
+        <span class="pill">Tests + user review</span>
+        <span class="pill">HTML proof reports</span>
+        <span class="pill">Local merge-slot safety</span>
+        <span class="pill">Session-persistent state</span>
+      </div>
+    </section>
+
+    <section class="section grid cols-3">
+      <article class="card">
+        <div class="metric">4</div>
+        <div class="metric-label">implementation phases</div>
+      </article>
+      <article class="card">
+        <div class="metric">6</div>
+        <div class="metric-label">primary slash commands planned</div>
+      </article>
+      <article class="card">
+        <div class="metric">8</div>
+        <div class="metric-label">agent-callable Beads tools planned</div>
+      </article>
+    </section>
+
+    <section class="section card">
+      <h2>Executive summary</h2>
+      <p>
+        The recommended approach is a Pi extension, not an external script. The extension registers slash commands for humans,
+        typed tools for agents, lifecycle hooks for state/status refresh, and safety gates around tests, user review, and local merging.
+        Beads is assumed to be an essential prerequisite; under the hood TooManyCooks delegates to the existing Beads CLI
+        (<code>bd</code>/<code>beads</code>) and git commands, keeping Beads as the source of truth.
+      </p>
+      <p>
+        The first release should focus on reliable command wrapping and workflow state. More ambitious features—automatic Pi
+        session switching, sub-agent spawning, PR creation, pushing, and a rich dashboard—should stay out of v1. Merge is local.
+      </p>
+    </section>
+
+    <section class="section grid cols-2">
+      <article class="card">
+        <h2>Proposed happy path</h2>
+        <div class="flow">
+          <div class="step"><div><strong>Discover</strong><span>Run <code>bd ready</code> and present dependency-aware ready work.</span></div></div>
+          <div class="step"><div><strong>Claim</strong><span>Atomically claim with <code>bd update &lt;id&gt; --claim</code>; avoid custom metadata and use simple notes only.</span></div></div>
+          <div class="step"><div><strong>Isolate</strong><span>Automatically create a new git worktree with a deterministic branch name.</span></div></div>
+          <div class="step"><div><strong>Work</strong><span>Inject a task prompt that tells the agent exactly which issue, role, branch, and worktree to use.</span></div></div>
+          <div class="step"><div><strong>Validate</strong><span>Run configured tests, collect screenshots/videos/logs, generate an HTML review report, and ask the user to approve.</span></div></div>
+          <div class="step"><div><strong>Merge</strong><span>Acquire <code>bd merge-slot</code>, merge locally, surface conflicts to the user, rerun tests/review, close issue, release slot.</span></div></div>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Safety posture</h2>
+        <p><span class="status good"><span class="dot"></span>Use Beads primitives</span><br />Claiming, readiness, worktrees, and merge slots remain Beads-driven.</p>
+        <p><span class="status warn"><span class="dot"></span>Ask before risky actions</span><br />Destructive cleanup, merge abort, force close, failed-slot release, and any issue/error need direct user review.</p>
+        <p><span class="status bad"><span class="dot"></span>Block unsafe merge by default</span><br />No merge unless the worktree is clean, tests pass, and the user explicitly approves the HTML review report.</p>
+      </article>
+    </section>
+
+    <section class="section card">
+      <h2>Command surface</h2>
+      <table>
+        <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/tmc-ready</code></td><td>Show dependency-aware ready issues.</td></tr>
+          <tr><td><code>/tmc-start</code></td><td>Select/claim issue, automatically create a new worktree, inject implementation prompt.</td></tr>
+          <tr><td><code>/tmc-status</code></td><td>Show current issue, role, branch, tests, user-review, merge-slot state.</td></tr>
+          <tr><td><code>/tmc-note</code></td><td>Append concise progress note.</td></tr>
+          <tr><td><code>/tmc-validate</code></td><td>Run tests, generate HTML proof report, request user review.</td></tr>
+          <tr><td><code>/tmc-merge</code></td><td>Require tests + user review, acquire merge slot, merge locally, close issue.</td></tr>
+          <tr><td><code>/tmc-claim</code>, <code>/tmc-abort</code>, <code>/tmc-config</code></td><td>Optional advanced commands only if they keep the implementation simple.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section grid cols-2">
+      <article class="card">
+        <h2>Extension architecture</h2>
+        <pre><code>.pi/extensions/toomanycooks/index.ts
+.pi/extensions/toomanycooks/config.ts
+.pi/extensions/toomanycooks/tmc.ts
+.pi/extensions/toomanycooks/git.ts
+.pi/extensions/toomanycooks/state.ts
+.pi/extensions/toomanycooks/ui.ts
+.pi/toomanycooks.json</code></pre>
+        <p>
+          Use <code>pi.registerCommand()</code>, <code>pi.registerTool()</code>, <code>pi.on('session_start')</code>,
+          <code>pi.appendEntry()</code>, <code>ctx.ui</code>, and <code>pi.exec()</code>. State is append-only and recovered from the Pi session.
+        </p>
+      </article>
+      <article class="card">
+        <h2>State model highlights</h2>
+        <pre><code>{
+  issueId,
+  issueTitle,
+  role,
+  branch,
+  worktreePath,
+  targetBranch,
+  validation: { profile, status, lastRunAt, reviewReportPath },
+  artifacts: [{ type: 'screenshot' | 'video' | 'log', path }],
+  userReview: 'pending' | 'approved' | 'changes_requested',
+  mergeSlot: { status: 'held' | 'waiting', acquiredAt },
+  lastNoteAt
+}</code></pre>
+        <p>
+          This is enough to recover from Pi restarts, render status, and prevent accidental merges before tests and user review.
+        </p>
+      </article>
+    </section>
+
+    <section class="section card">
+      <h2>Phased delivery plan</h2>
+      <table>
+        <thead><tr><th>Phase</th><th>Deliverables</th><th>Exit criteria</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1. Minimal viable extension</td>
+            <td>Beads prerequisite checks, config, ready/start/status/note commands, basic tools, state widget.</td>
+            <td>An agent can claim an issue and keep Beads updated from inside Pi.</td>
+          </tr>
+          <tr>
+            <td>2. Validation basics</td>
+            <td><code>/tmc-validate</code>, default test profile, screenshots/videos/log links, HTML review report.</td>
+            <td>An agent can produce review-ready proof with one command.</td>
+          </tr>
+          <tr>
+            <td>3. Merge</td>
+            <td>Merge-slot acquire/release, local merge, conflict prompt, issue close. No PR creation.</td>
+            <td>An agent can merge locally only after tests pass and the user approves.</td>
+          </tr>
+          <tr>
+            <td>4. Polish/package</td>
+            <td>Small renderers, compact status view, test suite, npm/git pi package, role skills/prompts only if they keep usage simple.</td>
+            <td>The workflow is reusable across projects via <code>pi install</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section grid cols-2">
+      <article class="card">
+        <h2>Key open questions</h2>
+        <ol>
+          <li>Should v1 keep the same Pi process while targeting the new worktree path, or launch a second Pi process there?</li>
+          <li>Which screenshot/video capture commands should be configured per project?</li>
+          <li>Should merge happen in the feature worktree, main checkout, or a dedicated integration worktree?</li>
+          <li>Which test commands should be auto-detected from project files versus configured explicitly?</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h2>Recommended v1 defaults</h2>
+        <ul>
+          <li>Automatically create a new issue worktree in <code>/tmc-start</code>.</li>
+          <li>Do not write custom Beads metadata; use simple notes only.</li>
+          <li>Require tests plus explicit user review before merge.</li>
+          <li>Generate an HTML review report with screenshots/videos/logs.</li>
+          <li>Acquire merge slot before local merge and hold it through conflict resolution.</li>
+          <li>No PR creation in v1.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="section card">
+      <h2>Artifacts</h2>
+      <p>
+        Full detailed specification: <code>docs/toomanycooks-plugin-spec.md</code><br />
+        Review report: <code>docs/toomanycooks-plugin-report.html</code>
+      </p>
+    </section>
+
+    <div class="footer">Generated for review on 2026-04-27.</div>
+  </main>
+</body>
+</html>
